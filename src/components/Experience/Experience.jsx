@@ -2,9 +2,11 @@ import React, { useEffect, useState } from 'react';
 import './Experience.css';
 import { LuBriefcase, LuCalendar, LuCheckCircle2, LuFolderGit2 } from 'react-icons/lu';
 import { fetchExperience } from '../../services/firebaseDatabaseService';
+import Skeleton from '../Skeleton/Skeleton';
 
 const Experience = () => {
   const [experience, setExperience] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const loadData = async () => {
@@ -13,6 +15,8 @@ const Experience = () => {
         setExperience(data);
       } catch (error) {
         console.error('Failed to load experience:', error);
+      } finally {
+        setLoading(false);
       }
     };
     loadData();
@@ -27,7 +31,18 @@ const Experience = () => {
         </div>
 
         <ol className="timeline">
-          {experience.map((exp, idx) => (
+          {loading && (
+  <li className="timeline-item" aria-hidden="true">
+    <article className="experience-card">
+      <Skeleton width="45%" height={24} />
+      <Skeleton width="30%" height={16} style={{ marginTop: 12 }} />
+      <Skeleton height={14} style={{ marginTop: 24 }} />
+      <Skeleton width="90%" height={14} style={{ marginTop: 10 }} />
+      <Skeleton width="75%" height={14} style={{ marginTop: 10 }} />
+    </article>
+  </li>
+)}
+{!loading && experience.map((exp, idx) => (
             <li key={idx} className="timeline-item" data-aos="fade-up">
               <span className="timeline-dot" aria-hidden="true" />
 

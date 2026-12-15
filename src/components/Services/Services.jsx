@@ -2,9 +2,11 @@ import React, { useEffect, useState } from 'react';
 import './Services.css';
 import { LuCode2 } from 'react-icons/lu';
 import { fetchServices } from '../../services/firebaseDatabaseService';
+import Skeleton from '../Skeleton/Skeleton';
 
 const Services = () => {
   const [services, setServices] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const loadData = async () => {
@@ -13,6 +15,8 @@ const Services = () => {
         setServices(data);
       } catch (error) {
         console.error('Failed to load services:', error);
+      } finally {
+        setLoading(false);
       }
     };
     loadData();
@@ -27,7 +31,15 @@ const Services = () => {
         </div>
 
         <div className="services-grid">
-          {services.map((service, idx) => (
+          {loading && [0, 1, 2].map((n) => (
+  <article key={n} className="service-card" aria-hidden="true">
+    <Skeleton width={52} height={52} radius={14} />
+    <Skeleton width="60%" height={22} />
+    <Skeleton height={14} />
+    <Skeleton width="80%" height={14} />
+  </article>
+))}
+{!loading && services.map((service, idx) => (
             <article
               key={idx}
               className={`service-card ${service.featured ? 'featured' : ''}`}

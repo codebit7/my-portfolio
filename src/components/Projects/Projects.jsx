@@ -3,6 +3,7 @@ import './Projects.css';
 import { FaGithub } from 'react-icons/fa';
 import { LuExternalLink, LuChevronDown, LuFolderGit2 } from 'react-icons/lu';
 import { fetchProjects } from '../../services/firebaseDatabaseService';
+import Skeleton from '../Skeleton/Skeleton';
 
 const LONG_DESCRIPTION = 120; // show "Read more" only when the text is actually long
 
@@ -29,6 +30,7 @@ const ProjectImage = ({ src, alt }) => {
 const Projects = () => {
   const [projects, setProjects] = useState([]);
   const [expanded, setExpanded] = useState({});
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const loadData = async () => {
@@ -37,6 +39,8 @@ const Projects = () => {
         setProjects(data);
       } catch (error) {
         console.error('Failed to load projects:', error);
+      } finally {
+        setLoading(false);
       }
     };
     loadData();
@@ -55,7 +59,17 @@ const Projects = () => {
         </div>
 
         <div className="projects-grid">
-          {projects.map((project, idx) => {
+          {loading && [0, 1, 2].map((n) => (
+  <article key={n} className="project-card" aria-hidden="true">
+    <div className="project-media"><Skeleton height="100%" radius={0} /></div>
+    <div className="project-body">
+      <Skeleton width="55%" height={22} />
+      <Skeleton height={14} />
+      <Skeleton width="80%" height={14} />
+    </div>
+  </article>
+))}
+{!loading && projects.map((project, idx) => {
             const isOpen = !!expanded[idx];
             const tags = getTags(project);
             const isLong = (project.description || '').length > LONG_DESCRIPTION;

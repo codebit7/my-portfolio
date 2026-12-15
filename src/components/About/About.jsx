@@ -3,6 +3,7 @@ import "./About.css";
 import { LuLayers, LuWrench, LuListChecks } from "react-icons/lu";
 import { fetchAbout } from '../../services/firebaseDatabaseService';
 import { getTechIcon } from "./techIcons";
+import Skeleton from "../Skeleton/Skeleton";
 
 
 // Words/phrases that get highlighted in your primary color
@@ -24,6 +25,7 @@ const highlight = (text = '') =>
 
 const About = () => {
   const [aboutData, setAboutData] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const loadData = async () => {
@@ -38,6 +40,8 @@ const About = () => {
 );
       } catch (error) {
         console.error("Failed to load about data:", error);
+      } finally {
+        setLoading(false);
       }
     };
     loadData();
@@ -60,8 +64,19 @@ const About = () => {
 
         <div className="about-top">
           <div className="about-bio" data-aos="fade-up">
-            <p className="about-lead">{highlight(bio?.paragraphs?.[0])}</p>
-<p className="about-text">{highlight(bio?.paragraphs?.[1])}</p>
+            {loading ? (
+  <div aria-hidden="true" style={{ display: "grid", gap: 12 }}>
+    <Skeleton height={20} />
+    <Skeleton width="92%" height={20} />
+    <Skeleton height={14} style={{ marginTop: 12 }} />
+    <Skeleton width="85%" height={14} />
+  </div>
+) : (
+  <>
+    <p className="about-lead">{highlight(bio?.paragraphs?.[0])}</p>
+    <p className="about-text">{highlight(bio?.paragraphs?.[1])}</p>
+  </>
+)}
           </div>
 
           {tools?.items?.length > 0 && (
